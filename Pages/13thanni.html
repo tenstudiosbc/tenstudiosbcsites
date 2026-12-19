@@ -23,9 +23,13 @@
     .eyebrow { letter-spacing:.22em; text-transform:uppercase; font-size:10px; color:#aaa; }
     .red-dot { display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 14px #e33232; margin-right:9px; }
     .hero-number { font-size:clamp(190px,38vw,490px); line-height:.76; letter-spacing:-.105em; font-weight:800; user-select:none; }
-    .digit { display:inline-block; color:transparent; background:linear-gradient(to top,#f04444 0%,#f04444 var(--progress),#292929 var(--progress),#292929 100%); -webkit-background-clip:text;background-clip:text; filter:drop-shadow(0 18px 55px rgba(227,50,50,.08)); transition:background 1s linear; }
-    .progress-track { height:3px; background:#292929; overflow:hidden; }
-    .progress-fill { height:100%; width:0; background:linear-gradient(90deg,#a91f1f,#f04444); box-shadow:0 0 18px #e3323280; transition:width 1s ease; }
+    .digit { display:inline-block; color:transparent; background-image:radial-gradient(ellipse 50% 8px at 50% 100%,#f04444 98%,transparent 100%),linear-gradient(to top,#f04444 0%,#f04444 var(--progress),#292929 var(--progress),#292929 100%); background-size:80px 14px,100% 100%; background-repeat:repeat-x,no-repeat; background-position:0 calc(100% - var(--progress)),center; -webkit-background-clip:text;background-clip:text; filter:drop-shadow(0 18px 55px rgba(227,50,50,.08)); animation:digit-water-drift 5s linear infinite; }
+    @keyframes digit-water-drift { to { background-position:80px calc(100% - var(--progress)),center; } }
+    .progress-track { height:12px; background:#292929; overflow:hidden; border-radius:999px; position:relative; }
+    .progress-fill { height:100%; width:0; position:relative; overflow:hidden; border-radius:inherit; background:linear-gradient(90deg,#a91f1f,#f04444); box-shadow:0 0 18px #e3323280; transition:width 1s ease; }
+    .progress-fill:before,.progress-fill:after { content:""; position:absolute; left:-50%; top:-7px; width:200%; height:14px; border-radius:42%; background:rgba(255,190,190,.32); animation:liquid-wave 5s linear infinite; }
+    .progress-fill:after { top:-9px; background:rgba(255,255,255,.13); animation-duration:7s; animation-direction:reverse; }
+    @keyframes liquid-wave { from { transform:translateX(0) rotate(0deg); } to { transform:translateX(50%) rotate(360deg); } }
     .stat { border-top:1px solid #292929; padding-top:17px; }
     .stat-value { font-size:clamp(30px,5vw,52px); line-height:1; font-weight:700; letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
     .outline-link { border:1px solid #393939; transition:.2s ease; }
@@ -62,7 +66,7 @@
           <span class="eyebrow">THE JOURNEY TO 13</span>
           <span class="mono text-xs text-red-400" id="progress-label">—%</span>
         </div>
-        <div class="progress-track"><div class="progress-fill" id="progress-bar"></div></div>
+        <div class="progress-track" role="progressbar" aria-label="Anniversary year progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-fill" id="progress-bar"></div></div>
         <div class="flex justify-between mt-3 mono text-[10px] text-neutral-600"><span>06 OCT 2026 · YEAR 12</span><span>06 OCT 2027 · YEAR 13</span></div>
       </div>
     </section>
@@ -110,6 +114,7 @@
     $('digit-one').style.setProperty('--progress', percent + '%');
     $('digit-three').style.setProperty('--progress', percent + '%');
     $('progress-bar').style.width = percent + '%';
+    $('progress-bar').parentElement.setAttribute('aria-valuenow', percent.toFixed(2));
     $('progress-label').textContent = percent.toFixed(2) + '%';
 
     if (remaining === 0) {
